@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CheckCircle2, Star, X } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { formatUsd } from "../lib/api";
+import { formatUsd, resolveApiUrl } from "../lib/api";
 import { PurchaseActions } from "./PurchaseActions";
 
 export function QuickPreviewModal() {
@@ -41,7 +41,7 @@ export function QuickPreviewModal() {
         <div className="bg-[#F8F9FC] p-4 flex flex-col gap-3">
           <div className="aspect-[16/10] rounded-xl overflow-hidden border border-[#E5E7EB] bg-white">
             <img
-              src={images[imgIdx]?.image_url}
+              src={resolveApiUrl(images[imgIdx]?.image_url)}
               alt={images[imgIdx]?.alt_text}
               className="w-full h-full object-cover"
             />
@@ -57,7 +57,7 @@ export function QuickPreviewModal() {
                     i === imgIdx ? "border-[#6D28D9]" : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <img src={img.image_url} alt={img.alt_text} className="w-full h-full object-cover" />
+                  <img src={resolveApiUrl(img.image_url)} alt={img.alt_text} className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>

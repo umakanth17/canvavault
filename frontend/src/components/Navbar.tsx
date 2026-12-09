@@ -39,7 +39,7 @@ export function Navbar() {
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link to="/" className="flex items-center gap-2.5 shrink-0 cursor-pointer">
           <span className="w-9 h-9 rounded-xl bg-[#6D28D9] text-white flex items-center justify-center shadow-sm">
             <Layers className="w-5 h-5" />
@@ -100,12 +100,12 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-0.5 sm:gap-3 shrink-0">
           <button
             type="button"
             aria-label="Search templates"
             onClick={() => setSearchOpen((v) => !v)}
-            className="p-2.5 rounded-xl text-[#374151] hover:bg-[#EDE9FE] hover:text-[#6D28D9] transition-colors cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-xl text-[#374151] hover:bg-[#EDE9FE] hover:text-[#6D28D9] transition-colors cursor-pointer"
           >
             <Search className="w-5 h-5" />
           </button>
@@ -113,7 +113,7 @@ export function Navbar() {
           <Link
             to="/account?tab=wishlist"
             aria-label="Wishlist"
-            className="relative p-2.5 rounded-xl text-[#374151] hover:bg-[#EDE9FE] hover:text-[#6D28D9] transition-colors"
+            className="relative p-2 sm:p-2.5 rounded-xl text-[#374151] hover:bg-[#EDE9FE] hover:text-[#6D28D9] transition-colors"
           >
             <Heart className="w-5 h-5" />
             {wishlistIds.length > 0 && (
@@ -126,7 +126,7 @@ export function Navbar() {
           <Link
             to="/cart"
             aria-label="Shopping cart"
-            className="relative p-2.5 rounded-xl text-[#374151] hover:bg-[#EDE9FE] hover:text-[#6D28D9] transition-colors"
+            className="relative p-2 sm:p-2.5 rounded-xl text-[#374151] hover:bg-[#EDE9FE] hover:text-[#6D28D9] transition-colors"
           >
             <ShoppingBag className="w-5 h-5" />
             {cartCount > 0 && (
@@ -182,7 +182,7 @@ export function Navbar() {
             type="button"
             aria-label="Toggle navigation menu"
             onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden p-2.5 rounded-xl text-[#374151] hover:bg-[#F3F4F6] cursor-pointer"
+            className="lg:hidden p-2 sm:p-2.5 rounded-xl text-[#374151] hover:bg-[#F3F4F6] cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

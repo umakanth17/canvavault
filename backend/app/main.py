@@ -1,18 +1,6 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
-
-from .config import get_settings
-from .database import Base, SessionLocal, engine
-from .models import Product
-from .routers import account, admin, auth, catalog, checkout, support
-from .seed import seed_database
-
-
-from contextlib import asynccontextmanager
-from fastapi import FastAPI, Response
-from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, select, text
 
 from .config import get_settings
@@ -49,9 +37,22 @@ async def lifespan(_app: FastAPI):
 settings = get_settings()
 app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
 
+allowed_origins = [
+    settings.frontend_url.rstrip("/"),
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+if settings.cors_origins:
+    allowed_origins.extend(
+        origin.strip().rstrip("/")
+        for origin in settings.cors_origins.split(",")
+        if origin.strip()
+    )
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_url, "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=list(dict.fromkeys(allowed_origins)),
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

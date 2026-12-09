@@ -17,7 +17,7 @@ import {
 import { ProductCard } from "../components/ProductCard";
 import { PurchaseActions } from "../components/PurchaseActions";
 import { useStore } from "../context/StoreContext";
-import { apiFetch, formatUsd } from "../lib/api";
+import { apiFetch, formatUsd, resolveApiUrl } from "../lib/api";
 import type { Product } from "../types";
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -147,7 +147,7 @@ export function HomePage() {
                 >
                   <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#EDE9FE] mb-2.5">
                     <img
-                      src={p.images[0]?.image_url || `/api/previews/${p.slug}/0.svg`}
+                      src={resolveApiUrl(p.images[0]?.image_url || `/api/previews/${p.slug}/0.svg`)}
                       alt={p.title}
                       className="w-full h-full object-cover"
                     />
@@ -168,7 +168,7 @@ export function HomePage() {
             <div className="lg:col-span-5">
               <Link to={`/products/${mainBundle.slug}`} className="block rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#EDE9FE]">
                 <img
-                  src={mainBundle.images[0]?.image_url || `/api/previews/${mainBundle.slug}/0.svg`}
+                  src={resolveApiUrl(mainBundle.images[0]?.image_url || `/api/previews/${mainBundle.slug}/0.svg`)}
                   alt={mainBundle.title}
                   className="w-full aspect-[16/10] object-cover"
                 />

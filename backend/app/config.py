@@ -13,6 +13,8 @@ class Settings(BaseModel):
     stripe_webhook_secret: str = os.getenv("STRIPE_WEBHOOK_SECRET", "whsec_canvavault_local_dev_secret")
     whop_webhook_secret: str = os.getenv("WHOP_WEBHOOK_SECRET", "whsec_whop_canvavault_dev_secret")
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:5173")
+    cors_origins: str = os.getenv("CORS_ORIGINS", "")
+    cors_origin_regex: str = os.getenv("CORS_ORIGIN_REGEX", "")
     resend_api_key: str = os.getenv("RESEND_API_KEY", "")
     support_email: str = os.getenv("SUPPORT_EMAIL", "support@canvavault.io")
     currency: str = "USD"

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { AlertTriangle, ExternalLink, Eye, Heart, ShoppingBag, Star } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { formatUsd } from "../lib/api";
+import { formatUsd, resolveApiUrl } from "../lib/api";
 import type { Product } from "../types";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -17,7 +17,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-[16/10] bg-[#EDE9FE] overflow-hidden">
         <Link to={`/products/${product.slug}`} className="block w-full h-full">
           <img
-            src={product.images[0]?.image_url || `/api/previews/${product.slug}/0.svg`}
+            src={resolveApiUrl(product.images[0]?.image_url || `/api/previews/${product.slug}/0.svg`)}
             alt={product.images[0]?.alt_text || product.title}
             loading="lazy"
             className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"

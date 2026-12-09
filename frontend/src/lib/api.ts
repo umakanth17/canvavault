@@ -1,4 +1,16 @@
 const TOKEN_KEY = "canvavault_token";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+export function resolveApiUrl(path: string): string {
+  if (!path) return path;
+  if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
+    return path;
+  }
+  if (path.startsWith("/") && API_BASE_URL) {
+    return `${API_BASE_URL}${path}`;
+  }
+  return path;
+}
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -32,7 +44,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(path, { ...init, headers });
+  const response = await fetch(resolveApiUrl(path), { ...init, headers });
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try {

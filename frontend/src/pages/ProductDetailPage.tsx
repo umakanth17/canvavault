@@ -12,7 +12,7 @@ import {
 import { ProductCard } from "../components/ProductCard";
 import { PurchaseActions } from "../components/PurchaseActions";
 import { useStore } from "../context/StoreContext";
-import { apiFetch, formatUsd } from "../lib/api";
+import { apiFetch, formatUsd, resolveApiUrl } from "../lib/api";
 import type { ProductDetail, Review } from "../types";
 
 export function ProductDetailPage() {
@@ -105,7 +105,7 @@ export function ProductDetailPage() {
           <div className="lg:col-span-7 space-y-4">
             <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-white border border-[#E5E7EB] shadow-sm">
               <img
-                src={product.images[activeImg]?.image_url || `/api/previews/${product.slug}/0.svg`}
+                src={resolveApiUrl(product.images[activeImg]?.image_url || `/api/previews/${product.slug}/0.svg`)}
                 alt={product.images[activeImg]?.alt_text || product.title}
                 className="w-full h-full object-cover"
               />
@@ -124,7 +124,7 @@ export function ProductDetailPage() {
                         : "border-[#E5E7EB] opacity-75 hover:opacity-100"
                     }`}
                   >
-                    <img src={img.image_url} alt={img.alt_text} className="w-full h-full object-cover" />
+                    <img src={resolveApiUrl(img.image_url)} alt={img.alt_text} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

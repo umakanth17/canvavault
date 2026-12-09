@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, HelpCircle, Layers } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { apiFetch } from "../lib/api";
+import { apiFetch, resolveApiUrl } from "../lib/api";
 import type { Purchase } from "../types";
 
 export function PurchasesPage() {
@@ -64,7 +64,7 @@ export function PurchasesPage() {
             >
               <div className="md:col-span-3">
                 <img
-                  src={item.thumbnail_url}
+                  src={resolveApiUrl(item.thumbnail_url)}
                   alt={item.product_title}
                   className="w-full aspect-[16/10] object-cover rounded-xl bg-[#EDE9FE] border border-[#E5E7EB]"
                 />

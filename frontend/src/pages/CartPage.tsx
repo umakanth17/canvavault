@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Minus, Plus, ShoppingBag, Tag, Trash2 } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { apiFetch, formatUsd } from "../lib/api";
+import { apiFetch, formatUsd, resolveApiUrl } from "../lib/api";
 import type { CouponValidation } from "../types";
 
 export function CartPage() {
@@ -74,7 +74,7 @@ export function CartPage() {
               className="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-xs"
             >
               <img
-                src={product.images[0]?.image_url || `/api/previews/${product.slug}/0.svg`}
+                src={resolveApiUrl(product.images[0]?.image_url || `/api/previews/${product.slug}/0.svg`)}
                 alt={product.title}
                 className="w-full sm:w-32 aspect-[16/10] object-cover rounded-xl bg-[#EDE9FE]"
               />
