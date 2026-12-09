@@ -11,6 +11,7 @@ class Settings(BaseModel):
     jwt_exp_minutes: int = int(os.getenv("JWT_EXP_MINUTES", "10080"))  # 7 days
     stripe_secret_key: str = os.getenv("STRIPE_SECRET_KEY", "")
     stripe_webhook_secret: str = os.getenv("STRIPE_WEBHOOK_SECRET", "whsec_canvavault_local_dev_secret")
+    whop_webhook_secret: str = os.getenv("WHOP_WEBHOOK_SECRET", "whsec_whop_canvavault_dev_secret")
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:5173")
     resend_api_key: str = os.getenv("RESEND_API_KEY", "")
     support_email: str = os.getenv("SUPPORT_EMAIL", "support@canvavault.io")

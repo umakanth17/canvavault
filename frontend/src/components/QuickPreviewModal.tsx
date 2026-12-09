@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { CheckCircle2, ShoppingBag, Star, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { CheckCircle2, Star, X } from "lucide-react";
 import { useStore } from "../context/StoreContext";
 import { formatUsd } from "../lib/api";
+import { PurchaseActions } from "./PurchaseActions";
 
 export function QuickPreviewModal() {
   const { quickPreviewProduct, setQuickPreviewProduct, addToCart } = useStore();
+  const navigate = useNavigate();
   const [imgIdx, setImgIdx] = useState(0);
 
   useEffect(() => {
@@ -111,26 +113,26 @@ export function QuickPreviewModal() {
                 </span>
               )}
             </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  addToCart(quickPreviewProduct);
-                  setQuickPreviewProduct(null);
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                Add to Cart
-              </button>
-              <Link
-                to={`/products/${quickPreviewProduct.slug}`}
-                onClick={() => setQuickPreviewProduct(null)}
-                className="px-4 py-2.5 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FC] text-sm font-semibold text-[#1F2937]"
-              >
-                Full Details
-              </Link>
-            </div>
+            <PurchaseActions
+              product={quickPreviewProduct}
+              compact
+              onBuyNow={() => {
+                addToCart(quickPreviewProduct);
+                setQuickPreviewProduct(null);
+                navigate("/checkout");
+              }}
+              onAddToCart={() => {
+                addToCart(quickPreviewProduct);
+                setQuickPreviewProduct(null);
+              }}
+            />
+            <Link
+              to={`/products/${quickPreviewProduct.slug}`}
+              onClick={() => setQuickPreviewProduct(null)}
+              className="block text-center px-4 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FC] text-sm font-semibold text-[#1F2937]"
+            >
+              View Full Details
+            </Link>
           </div>
         </div>
       </div>

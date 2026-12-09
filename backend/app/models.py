@@ -60,6 +60,8 @@ class Product(Base):
     original_price_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.id", ondelete="RESTRICT"), nullable=False, index=True)
     canva_template_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    whop_checkout_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    whop_price_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
     template_quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     included_features: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     compatible_platform: Mapped[str] = mapped_column(String(120), default="Canva (Web, iOS, Android)", nullable=False)

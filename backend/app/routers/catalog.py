@@ -19,6 +19,9 @@ router = APIRouter(prefix="/api", tags=["catalog"])
 
 
 def serialize_product(product: Product) -> ProductOut:
+    whop_matches = (
+        product.whop_price_cents is None or product.whop_price_cents == product.price_cents
+    )
     return ProductOut(
         id=product.id,
         title=product.title,
@@ -27,6 +30,10 @@ def serialize_product(product: Product) -> ProductOut:
         description=product.description,
         price_cents=product.price_cents,
         original_price_cents=product.original_price_cents,
+        whop_checkout_url=product.whop_checkout_url,
+        whop_price_cents=product.whop_price_cents,
+        whop_price_matches=whop_matches,
+        currency="USD",
         category_id=product.category_id,
         category_name=product.category.name,
         category_slug=product.category.slug,

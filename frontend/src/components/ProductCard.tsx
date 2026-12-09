@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Eye, Heart, ShoppingBag, Star } from "lucide-react";
+import { AlertTriangle, ExternalLink, Eye, Heart, ShoppingBag, Star } from "lucide-react";
 import { useStore } from "../context/StoreContext";
 import { formatUsd } from "../lib/api";
 import type { Product } from "../types";
@@ -84,26 +84,49 @@ export function ProductCard({ product }: { product: Product }) {
           <span>({product.review_count} reviews)</span>
         </div>
 
-        <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between gap-3">
-          <div className="flex items-baseline gap-2 tabular-nums">
-            <span className="font-heading text-lg font-bold text-[#1F2937]">
-              {formatUsd(product.price_cents)}
-            </span>
-            {hasDiscount && (
-              <span className="text-sm text-[#9CA3AF] line-through">
-                {formatUsd(product.original_price_cents!)}
-              </span>
-            )}
-          </div>
+        <div className="pt-3 border-t border-[#F1F5F9] space-y-2.5">
+          {!product.whop_price_matches && (
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span>Whop price mismatch — purchase paused</span>
+            </div>
+          )}
 
-          <button
-            type="button"
-            onClick={() => addToCart(product)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold transition-colors cursor-pointer"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            Add
-          </button>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-1.5 tabular-nums flex-wrap">
+              <span className="font-heading text-base font-bold text-[#1F2937]">
+                {formatUsd(product.price_cents)}
+              </span>
+              {hasDiscount && (
+                <span className="text-xs text-[#9CA3AF] line-through">
+                  {formatUsd(product.original_price_cents!)}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {product.whop_checkout_url && product.whop_price_matches && (
+                <a
+                  href={product.whop_checkout_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Buy on Whop"
+                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#1F2937] hover:bg-gray-900 text-white text-xs font-semibold transition-colors"
+                >
+                  Whop <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              <button
+                type="button"
+                disabled={!product.whop_price_matches}
+                onClick={() => addToCart(product)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                Add
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </article>

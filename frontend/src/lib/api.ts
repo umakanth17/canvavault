@@ -13,12 +13,13 @@ export function setStoredToken(token: string | null): void {
 }
 
 export function formatUsd(cents: number): string {
-  return new Intl.NumberFormat("en-US", {
+  const formatted = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(cents / 100);
+  return `${formatted} USD`;
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {

@@ -77,6 +77,13 @@ def create_checkout(
     if len(products) != len(set(product_ids)):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="One or more products are unavailable")
 
+    for p in products.values():
+        if p.whop_price_cents is not None and p.whop_price_cents != p.price_cents:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Pricing mismatch detected for '{p.title}' between website and Whop. Purchases are disabled until synchronized.",
+            )
+
     subtotal_cents = sum(products[item.product_id].price_cents * item.quantity for item in payload.items)
     discount_cents = 0
     applied_code: str | None = None
@@ -210,6 +217,40 @@ async def stripe_webhook(
                 provider="stripe",
             )
             db.commit()
+
+    return {"received": True}
+
+
+@router.post("/webhooks/whop")
+async def whop_webhook(
+    request: Request,
+    x_whop_signature: str | None = Header(default=None, alias="X-Whop-Signature"),
+    db: Session = Depends(get_db),
+):
+    """Verify signed Whop webhook events before unlocking digital Canva template access."""
+    settings = get_settings()
+    raw_bytes = await request.body()
+    if not verify_stripe_signature(raw_bytes, x_whop_signature, settings.whop_webhook_secret):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Whop webhook signature")
+
+    event = json.loads(raw_bytes.decode("utf-8"))
+    if event.get("action") in {"payment.succeeded", "membership.went_valid"}:
+        data = event.get("data") or {}
+        metadata = data.get("metadata") or {}
+        order_number = metadata.get("order_number")
+        if order_number:
+            order = db.scalar(
+                select(Order).options(selectinload(Order.items)).where(Order.order_number == order_number)
+            )
+            if order is not None:
+                fulfill_paid_order(
+                    db,
+                    order=order,
+                    provider_reference=data.get("id") or f"whop_{order.order_number}",
+                    event_id=event.get("id"),
+                    provider="whop",
+                )
+                db.commit()
 
     return {"received": True}
 

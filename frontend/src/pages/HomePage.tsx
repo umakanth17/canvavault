@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   CalendarDays,
@@ -15,8 +15,9 @@ import {
   Zap,
 } from "lucide-react";
 import { ProductCard } from "../components/ProductCard";
+import { PurchaseActions } from "../components/PurchaseActions";
 import { useStore } from "../context/StoreContext";
-import { apiFetch } from "../lib/api";
+import { apiFetch, formatUsd } from "../lib/api";
 import type { Product } from "../types";
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -47,7 +48,8 @@ const TESTIMONIALS = [
 ];
 
 export function HomePage() {
-  const { categories, notify } = useStore();
+  const { categories, addToCart, notify } = useStore();
+  const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -59,6 +61,7 @@ export function HomePage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const mainBundle = products.find((p) => p.slug === "canva-template-complete-bundle");
   const bestSellers = products.filter((p) => p.is_best_seller).slice(0, 4);
   const newArrivals = [...products]
     .sort((a, b) => new Date(b.created_at_utc).getTime() - new Date(a.created_at_utc).getTime())
@@ -157,6 +160,61 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Flagship $100.00 USD Bundle Showcase */}
+      {mainBundle && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+          <div className="bg-white rounded-3xl border border-[#DDD6FE] shadow-[0_12px_32px_rgba(109,40,217,0.08)] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5">
+              <Link to={`/products/${mainBundle.slug}`} className="block rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#EDE9FE]">
+                <img
+                  src={mainBundle.images[0]?.image_url || `/api/previews/${mainBundle.slug}/0.svg`}
+                  alt={mainBundle.title}
+                  className="w-full aspect-[16/10] object-cover"
+                />
+              </Link>
+            </div>
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-[#EDE9FE] text-[#4C1D95] text-xs font-semibold uppercase tracking-wide">
+                  Flagship All-Access Pack
+                </span>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                    mainBundle.whop_price_matches
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-amber-50 text-amber-800"
+                  }`}
+                >
+                  {mainBundle.whop_price_matches ? "Website & Whop Price Synced" : "Price Sync Warning"}
+                </span>
+              </div>
+
+              <Link to={`/products/${mainBundle.slug}`} className="block">
+                <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1F2937] hover:text-[#6D28D9] transition-colors">
+                  {mainBundle.title}
+                </h2>
+              </Link>
+
+              <p className="font-heading text-3xl sm:text-4xl font-bold text-[#6D28D9] tabular-nums">
+                {formatUsd(mainBundle.price_cents)}
+              </p>
+
+              <p className="text-base text-[#4B5563]">{mainBundle.short_description}</p>
+
+              <div className="max-w-md pt-1">
+                <PurchaseActions
+                  product={mainBundle}
+                  onBuyNow={() => {
+                    addToCart(mainBundle, 1);
+                    navigate("/checkout");
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Featured Categories */}
       <section id="featured-categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

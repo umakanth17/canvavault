@@ -461,10 +461,87 @@ DEFAULT_SETTINGS = {
     "store_name": "CanvaVault",
     "support_email": "support@canvavault.io",
     "currency": "USD",
+    "default_currency": "USD",
+    "main_bundle_slug": "canva-template-complete-bundle",
     "hero_heading": "Create Better. Design Faster.",
     "hero_subheading": "Discover professionally designed Canva templates that help you create beautiful content in minutes.",
-    "announcement_banner": "New Bundle Drop: Save up to 40% on All-Access Template Kits · Use code WELCOME20 for 20% off",
+    "announcement_banner": "Canva Template Complete Bundle · $100.00 USD · Synced Website & Whop Pricing",
 }
+
+
+def _ensure_main_bundle(db: Session, cat_map: dict[str, Category], customer: User) -> None:
+    slug = "canva-template-complete-bundle"
+    existing = db.scalar(select(Product).where(Product.slug == slug))
+    if existing is not None:
+        return
+    cat = cat_map["social-media"]
+    now = datetime.now(timezone.utc)
+    bundle = Product(
+        title="Canva Template Complete Bundle",
+        slug=slug,
+        short_description="Includes professionally designed editable Canva templates.",
+        description=(
+            "Our flagship all-in-one Canva Template Complete Bundle featuring 250+ editable templates across "
+            "social media posts, pitch decks, resumes, digital planners, branding boards, and marketing kits. "
+            "Priced transparently at $100.00 USD across both CanvaVault and our Whop store."
+        ),
+        price_cents=10000,
+        original_price_cents=None,
+        whop_checkout_url=None,
+        whop_price_cents=10000,
+        category_id=cat.id,
+        canva_template_url="https://www.canva.com/design/DAG_canvavault_complete_bundle/view?utm_content=canvavault&mode=template",
+        template_quantity=250,
+        included_features=[
+            "250+ Editable Canva Templates (All 6 Categories)",
+            "Social Media, Pitch Decks, Resumes, Planners, Brand Kits & Ads",
+            "Free & Pro Canva Account Compatible",
+            "Lifetime Updates & Commercial End-Product License",
+        ],
+        compatible_platform="Canva (Web, iOS, Android)",
+        required_canva_account="Works with Free & Pro Canva Accounts",
+        editing_instructions=(
+            "1. Complete verified checkout on CanvaVault or Whop.\n"
+            "2. Click 'Access Template' in My Purchases to open the official Canva template-copy link.\n"
+            "3. Customize fonts, brand colors, and imagery in your own Canva workspace."
+        ),
+        seo_title="Canva Template Complete Bundle ($100.00 USD) | CanvaVault",
+        seo_description="Includes professionally designed editable Canva templates for $100.00 USD.",
+        is_featured=True,
+        is_best_seller=True,
+        is_trending=True,
+        is_bundle=True,
+        is_published=True,
+        sales_count=540,
+        rating_avg=5.0,
+        review_count=2,
+        created_at_utc=now,
+    )
+    db.add(bundle)
+    db.flush()
+    for img_idx in range(3):
+        db.add(
+            ProductImage(
+                product_id=bundle.id,
+                image_url=f"/api/previews/{slug}/{img_idx}.svg",
+                alt_text=f"Canva Template Complete Bundle preview {img_idx + 1}",
+                sort_order=img_idx,
+            )
+        )
+    for author_name, rating, comment in [
+        ("Jordan Patel", 5, "The complete $100 bundle replaced five separate template packs for our studio."),
+        ("Sofia Alvarez", 5, "Everything is unified, easy to edit in Canva, and unlocked right after checkout."),
+    ]:
+        db.add(
+            Review(
+                user_id=customer.id if author_name == "Jordan Patel" else None,
+                author_name=author_name,
+                product_id=bundle.id,
+                rating=rating,
+                comment=comment,
+                is_approved=True,
+            )
+        )
 
 
 def seed_database(db: Session) -> None:
@@ -520,6 +597,8 @@ def seed_database(db: Session) -> None:
                 description=pdata["description"],
                 price_cents=pdata["price_cents"],
                 original_price_cents=pdata["original_price_cents"],
+                whop_checkout_url=None,
+                whop_price_cents=pdata["price_cents"],
                 category_id=cat.id,
                 canva_template_url=f"https://www.canva.com/design/DAG_{slug.replace('-', '_')[:24]}/view?utm_content=canvavault&mode=template",
                 template_quantity=pdata["template_quantity"],
@@ -631,4 +710,5 @@ def seed_database(db: Session) -> None:
                 provider="stripe",
             )
 
+    _ensure_main_bundle(db, cat_map, customer)
     db.commit()

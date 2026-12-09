@@ -191,8 +191,8 @@ export function CheckoutPage() {
 
           <button
             type="submit"
-            disabled={submitting}
-            className="w-full py-3.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-sm cursor-pointer disabled:opacity-60"
+            disabled={submitting || cart.some((item) => !item.product.whop_price_matches)}
+            className="w-full py-3.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {submitting ? "Creating Checkout Session..." : `Continue to Payment · ${formatUsd(totalCents)}`}
           </button>
@@ -223,6 +223,14 @@ export function CheckoutPage() {
                   <span>-{formatUsd(discountCents)}</span>
                 </div>
               )}
+              <div className="flex justify-between text-[#4B5563]">
+                <span>Applicable Taxes & Fees</span>
+                <span className="font-medium text-emerald-700">$0.00 USD</span>
+              </div>
+              <div className="flex justify-between text-[#4B5563]">
+                <span>Digital Delivery</span>
+                <span className="font-medium text-emerald-700">$0.00 USD</span>
+              </div>
               <div className="flex justify-between font-heading text-lg font-bold text-[#1F2937]">
                 <span>Total (USD)</span>
                 <span>{formatUsd(totalCents)}</span>

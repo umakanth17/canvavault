@@ -7,11 +7,10 @@ import {
   Layers,
   MonitorSmartphone,
   ShieldCheck,
-  ShoppingBag,
   Star,
-  Zap,
 } from "lucide-react";
 import { ProductCard } from "../components/ProductCard";
+import { PurchaseActions } from "../components/PurchaseActions";
 import { useStore } from "../context/StoreContext";
 import { apiFetch, formatUsd } from "../lib/api";
 import type { ProductDetail, Review } from "../types";
@@ -155,7 +154,7 @@ export function ProductDetailPage() {
 
               <p className="text-[#4B5563] text-sm leading-relaxed">{product.description}</p>
 
-              <div className="flex items-baseline gap-3 tabular-nums">
+              <div className="flex flex-wrap items-baseline gap-3 tabular-nums">
                 <span className="font-heading text-3xl font-bold text-[#1F2937]">
                   {formatUsd(product.price_cents)}
                 </span>
@@ -171,24 +170,18 @@ export function ProductDetailPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => addToCart(product, 1)}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#4C1D95] font-semibold text-sm cursor-pointer transition-colors"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  Add to Cart
-                </button>
-                <button
-                  type="button"
-                  onClick={handleBuyNow}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-sm shadow-sm cursor-pointer transition-colors"
-                >
-                  <Zap className="w-4 h-4" />
-                  Buy Now
-                </button>
-              </div>
+              <p className="text-xs text-[#6B7280]">
+                Transparent USD pricing · No hidden fees · Whop store price{" "}
+                <strong className={product.whop_price_matches ? "text-emerald-700" : "text-amber-700"}>
+                  {product.whop_price_matches ? "synchronized" : "out of sync"}
+                </strong>
+              </p>
+
+              <PurchaseActions
+                product={product}
+                onBuyNow={handleBuyNow}
+                onAddToCart={() => addToCart(product, 1)}
+              />
 
               <button
                 type="button"

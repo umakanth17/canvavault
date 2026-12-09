@@ -23,6 +23,7 @@ from ..schemas import (
     CouponCreateRequest,
     CouponOut,
     OrderOut,
+    ProductPricingUpdateRequest,
     ProductUpsertRequest,
     ReviewOut,
     SiteSettingUpdateRequest,
@@ -36,6 +37,20 @@ router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(re
 
 def _admin_product_out(product: Product) -> AdminProductOut:
     return AdminProductOut(**serialize_product(product).model_dump(), canva_template_url=product.canva_template_url)
+
+
+def _normalize_whop_url(url: str | None) -> str | None:
+    if url is None:
+        return None
+    cleaned = url.strip()
+    if not cleaned:
+        return None
+    if not cleaned.startswith("https://"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Whop checkout URL must be a valid https:// URL.",
+        )
+    return cleaned
 
 
 @router.get("/overview")
@@ -108,6 +123,8 @@ def admin_create_product(payload: ProductUpsertRequest, db: Session = Depends(ge
         original_price_cents=payload.original_price_cents,
         category_id=payload.category_id,
         canva_template_url=payload.canva_template_url.strip(),
+        whop_checkout_url=_normalize_whop_url(payload.whop_checkout_url),
+        whop_price_cents=payload.whop_price_cents if payload.whop_price_cents is not None else payload.price_cents,
         template_quantity=payload.template_quantity,
         included_features=payload.included_features,
         compatible_platform=payload.compatible_platform,
@@ -152,6 +169,7 @@ def admin_update_product(product_id: int, payload: ProductUpsertRequest, db: Ses
         "original_price_cents",
         "category_id",
         "canva_template_url",
+        "whop_price_cents",
         "template_quantity",
         "included_features",
         "compatible_platform",
@@ -166,6 +184,7 @@ def admin_update_product(product_id: int, payload: ProductUpsertRequest, db: Ses
         "is_published",
     ):
         setattr(product, field, getattr(payload, field))
+    product.whop_checkout_url = _normalize_whop_url(payload.whop_checkout_url)
 
     if payload.image_urls:
         product.images.clear()
@@ -174,6 +193,29 @@ def admin_update_product(product_id: int, payload: ProductUpsertRequest, db: Ses
                 ProductImage(image_url=url, alt_text=f"{product.title} preview {idx + 1}", sort_order=idx)
             )
 
+    db.commit()
+    db.refresh(product)
+    return _admin_product_out(product)
+
+
+@router.patch("/products/{product_id}/pricing", response_model=AdminProductOut)
+def admin_update_product_pricing(
+    product_id: int,
+    payload: ProductPricingUpdateRequest,
+    db: Session = Depends(get_db),
+):
+    product = db.scalar(
+        select(Product)
+        .options(selectinload(Product.category), selectinload(Product.images))
+        .where(Product.id == product_id)
+    )
+    if product is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+
+    product.price_cents = payload.price_cents
+    product.original_price_cents = payload.original_price_cents
+    product.whop_price_cents = payload.whop_price_cents
+    product.whop_checkout_url = _normalize_whop_url(payload.whop_checkout_url)
     db.commit()
     db.refresh(product)
     return _admin_product_out(product)

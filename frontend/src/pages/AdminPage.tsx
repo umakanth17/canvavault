@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BarChart3,
+  DollarSign,
   FolderKanban,
   MessageSquare,
   Package,
@@ -13,6 +14,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import { AdminPricingPanel } from "../components/AdminPricingPanel";
 import { useStore } from "../context/StoreContext";
 import { apiFetch, formatUsd } from "../lib/api";
 import type {
@@ -28,6 +30,7 @@ import type {
 
 type AdminTab =
   | "dashboard"
+  | "pricing"
   | "products"
   | "categories"
   | "orders"
@@ -59,6 +62,8 @@ export function AdminPage() {
   const [pOrigDollars, setPOrigDollars] = useState("");
   const [pCatId, setPCatId] = useState<number>(1);
   const [pCanvaUrl, setPCanvaUrl] = useState("https://www.canva.com/design/DAG_new_template/view?mode=template");
+  const [pWhopUrl, setPWhopUrl] = useState("");
+  const [pWhopPriceDollars, setPWhopPriceDollars] = useState("");
   const [pQty, setPQty] = useState("30");
   const [pFeatures, setPFeatures] = useState("Editable in Free & Pro Canva, Print & Web Ready");
   const [pFeatured, setPFeatured] = useState(true);
@@ -134,6 +139,10 @@ export function AdminPage() {
           original_price_cents: pOrigDollars ? Math.round(Number(pOrigDollars) * 100) : null,
           category_id: Number(pCatId),
           canva_template_url: pCanvaUrl,
+          whop_checkout_url: pWhopUrl.trim() || null,
+          whop_price_cents: pWhopPriceDollars.trim()
+            ? Math.round(Number(pWhopPriceDollars) * 100)
+            : Math.round(Number(pPriceDollars) * 100),
           template_quantity: Number(pQty) || 1,
           included_features: pFeatures.split(",").map((s) => s.trim()).filter(Boolean),
           editing_instructions: "Open link and click 'Use template for new design' in Canva.",
@@ -147,6 +156,8 @@ export function AdminPage() {
       setPSlug("");
       setPShort("");
       setPDesc("");
+      setPWhopUrl("");
+      setPWhopPriceDollars("");
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to create product", "error");
@@ -231,6 +242,7 @@ export function AdminPage() {
       <div className="flex flex-wrap gap-2 border-b border-[#E5E7EB] pb-3">
         {[
           { id: "dashboard", label: "Dashboard & Analytics", icon: BarChart3 },
+          { id: "pricing", label: "Pricing & Whop", icon: DollarSign },
           { id: "products", label: `Products (${products.length})`, icon: Package },
           { id: "categories", label: `Categories (${categories.length})`, icon: FolderKanban },
           { id: "orders", label: `Orders (${orders.length})`, icon: ShoppingCart },
@@ -304,6 +316,15 @@ export function AdminPage() {
         </div>
       )}
 
+      {tab === "pricing" && (
+        <AdminPricingPanel
+          products={products}
+          siteSettings={siteSettings}
+          onUpdated={loadAll}
+          notify={notify}
+        />
+      )}
+
       {tab === "products" && (
         <div className="space-y-6">
           {showProdForm && (
@@ -337,6 +358,14 @@ export function AdminPage() {
                 <div>
                   <label htmlFor="prod-orig" className="block text-xs font-semibold mb-1">Original Price (USD, optional)</label>
                   <input id="prod-orig" type="number" step="0.01" value={pOrigDollars} onChange={(e) => setPOrigDollars(e.target.value)} className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label htmlFor="prod-whop-url" className="block text-xs font-semibold mb-1">Actual Whop Checkout URL (optional)</label>
+                  <input id="prod-whop-url" type="url" placeholder="https://whop.com/checkout/..." value={pWhopUrl} onChange={(e) => setPWhopUrl(e.target.value)} className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label htmlFor="prod-whop-price" className="block text-xs font-semibold mb-1">Whop Price (USD, defaults to website price)</label>
+                  <input id="prod-whop-price" type="number" step="0.01" value={pWhopPriceDollars} onChange={(e) => setPWhopPriceDollars(e.target.value)} className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm" />
                 </div>
                 <div>
                   <label htmlFor="prod-qty" className="block text-xs font-semibold mb-1">Template Quantity</label>

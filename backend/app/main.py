@@ -10,9 +10,34 @@ from .routers import account, admin, auth, catalog, checkout, support
 from .seed import seed_database
 
 
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Response
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, select, text
+
+from .config import get_settings
+from .database import Base, SessionLocal, engine
+from .models import Product
+from .routers import account, admin, auth, catalog, checkout, support
+from .seed import seed_database
+
+
+def _ensure_schema_columns() -> None:
+    inspector = inspect(engine)
+    if "products" not in inspector.get_table_names():
+        return
+    cols = {col["name"] for col in inspector.get_columns("products")}
+    with engine.begin() as conn:
+        if "whop_checkout_url" not in cols:
+            conn.execute(text("ALTER TABLE products ADD COLUMN whop_checkout_url VARCHAR(500)"))
+        if "whop_price_cents" not in cols:
+            conn.execute(text("ALTER TABLE products ADD COLUMN whop_price_cents INTEGER"))
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _ensure_schema_columns()
     db = SessionLocal()
     try:
         seed_database(db)

@@ -33,6 +33,10 @@ export interface Product {
   description: string;
   price_cents: number;
   original_price_cents: number | null;
+  whop_checkout_url: string | null;
+  whop_price_cents: number | null;
+  whop_price_matches: boolean;
+  currency: string;
   category_id: number;
   category_name: string;
   category_slug: string;

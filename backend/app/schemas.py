@@ -92,6 +92,10 @@ class ProductOut(BaseModel):
     description: str
     price_cents: int
     original_price_cents: int | None
+    whop_checkout_url: str | None = None
+    whop_price_cents: int | None = None
+    whop_price_matches: bool = True
+    currency: str = "USD"
     category_id: int
     category_name: str
     category_slug: str
@@ -132,6 +136,8 @@ class ProductUpsertRequest(BaseModel):
     original_price_cents: int | None = Field(default=None, ge=0)
     category_id: int
     canva_template_url: str = Field(min_length=8, max_length=500)
+    whop_checkout_url: str | None = Field(default=None, max_length=500)
+    whop_price_cents: int | None = Field(default=None, ge=0)
     template_quantity: int = Field(default=1, ge=1)
     included_features: list[str] = Field(default_factory=list)
     compatible_platform: str = "Canva (Web, iOS, Android)"
@@ -260,3 +266,11 @@ class NewsletterRequest(BaseModel):
 
 class SiteSettingUpdateRequest(BaseModel):
     settings: dict[str, str]
+
+
+class ProductPricingUpdateRequest(BaseModel):
+    price_cents: int = Field(ge=0)
+    original_price_cents: int | None = Field(default=None, ge=0)
+    whop_price_cents: int | None = Field(default=None, ge=0)
+    whop_checkout_url: str | None = Field(default=None, max_length=500)
+

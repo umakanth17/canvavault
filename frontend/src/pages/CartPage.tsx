@@ -173,19 +173,30 @@ export function CartPage() {
                 </div>
               )}
               <div className="flex justify-between text-[#4B5563]">
+                <span>Applicable Taxes & Fees</span>
+                <span className="font-medium text-emerald-700">$0.00 USD (No hidden fees)</span>
+              </div>
+              <div className="flex justify-between text-[#4B5563]">
                 <span>Digital Delivery (Shipping)</span>
-                <span className="font-medium text-emerald-700">$0 (Instant)</span>
+                <span className="font-medium text-emerald-700">$0.00 USD (Instant)</span>
               </div>
               <div className="flex justify-between font-heading text-lg font-bold text-[#1F2937] pt-2 border-t border-[#E5E7EB]">
-                <span>Total</span>
+                <span>Total (USD)</span>
                 <span>{formatUsd(totalCents)}</span>
               </div>
             </div>
 
+            {cart.some((item) => !item.product.whop_price_matches) && (
+              <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                One or more items in your cart have a price mismatch with Whop. Checkout is paused until synchronized.
+              </p>
+            )}
+
             <button
               type="button"
+              disabled={cart.some((item) => !item.product.whop_price_matches)}
               onClick={() => navigate("/checkout")}
-              className="w-full py-3.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Proceed to Checkout <ArrowRight className="w-4 h-4" />
             </button>

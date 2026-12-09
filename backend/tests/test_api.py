@@ -28,7 +28,13 @@ def test_health_and_seeded_catalog(client: TestClient):
     cats = client.get("/api/categories").json()
     assert len(cats) == 6
     products = client.get("/api/products").json()
-    assert len(products) == 24
+    assert len(products) == 25
+    main_bundle = next((p for p in products if p["slug"] == "canva-template-complete-bundle"), None)
+    assert main_bundle is not None
+    assert main_bundle["price_cents"] == 10000
+    assert main_bundle["whop_price_cents"] == 10000
+    assert main_bundle["whop_checkout_url"] is None
+    assert main_bundle["whop_price_matches"] is True
     # Public product payload must never expose Canva template URL
     assert "canva_template_url" not in products[0]
 
@@ -62,7 +68,7 @@ def test_auth_and_rbac(client: TestClient):
     admin_token = admin_login.json()["access_token"]
     overview = client.get("/api/admin/overview", headers={"Authorization": f"Bearer {admin_token}"})
     assert overview.status_code == 200
-    assert overview.json()["total_products"] == 24
+    assert overview.json()["total_products"] == 25
 
 
 def test_checkout_webhook_and_idempotent_delivery(client: TestClient):
@@ -198,3 +204,55 @@ def test_wishlist_admin_product_and_support(client: TestClient):
         },
     )
     assert ticket.status_code == 201
+
+
+def test_whop_pricing_sync_and_mismatch_guard(client: TestClient):
+    admin_token = client.post(
+        "/api/auth/login",
+        json={"email": "admin@canvavault.io", "password": "Admin123!"},
+    ).json()["access_token"]
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+
+    bundle = client.get("/api/products/canva-template-complete-bundle").json()
+    assert bundle["price_cents"] == 10000
+
+    # Configure Whop URL + mismatched Whop price ($120 vs $100)
+    mismatch_res = client.patch(
+        f"/api/admin/products/{bundle['id']}/pricing",
+        headers=admin_headers,
+        json={
+            "price_cents": 10000,
+            "original_price_cents": None,
+            "whop_price_cents": 12000,
+            "whop_checkout_url": "https://whop.com/checkout/test-real-bundle",
+        },
+    )
+    assert mismatch_res.status_code == 200
+    assert mismatch_res.json()["whop_price_matches"] is False
+
+    # Checkout must block purchase with 409 Conflict when prices mismatch
+    blocked_checkout = client.post(
+        "/api/checkout/session",
+        json={
+            "customer_email": "buyer@example.com",
+            "customer_name": "Test Buyer",
+            "billing_country": "United States",
+            "items": [{"product_id": bundle["id"], "quantity": 1}],
+        },
+    )
+    assert blocked_checkout.status_code == 409
+
+    # Synchronize Whop price back to $100.00 USD
+    sync_res = client.patch(
+        f"/api/admin/products/{bundle['id']}/pricing",
+        headers=admin_headers,
+        json={
+            "price_cents": 10000,
+            "original_price_cents": None,
+            "whop_price_cents": 10000,
+            "whop_checkout_url": "https://whop.com/checkout/test-real-bundle",
+        },
+    )
+    assert sync_res.status_code == 200
+    assert sync_res.json()["whop_price_matches"] is True
+    assert sync_res.json()["whop_checkout_url"] == "https://whop.com/checkout/test-real-bundle"
