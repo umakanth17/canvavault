@@ -471,8 +471,11 @@ DEFAULT_SETTINGS = {
 
 def _ensure_main_bundle(db: Session, cat_map: dict[str, Category], customer: User) -> None:
     slug = "canva-template-complete-bundle"
+    whop_url = "https://whop.com/visco-169d/premium-canva-templates-collection/"
     existing = db.scalar(select(Product).where(Product.slug == slug))
     if existing is not None:
+        if existing.whop_checkout_url is None:
+            existing.whop_checkout_url = whop_url
         return
     cat = cat_map["social-media"]
     now = datetime.now(timezone.utc)
@@ -487,7 +490,7 @@ def _ensure_main_bundle(db: Session, cat_map: dict[str, Category], customer: Use
         ),
         price_cents=10000,
         original_price_cents=None,
-        whop_checkout_url=None,
+        whop_checkout_url=whop_url,
         whop_price_cents=10000,
         category_id=cat.id,
         canva_template_url="https://www.canva.com/design/DAG_canvavault_complete_bundle/view?utm_content=canvavault&mode=template",

@@ -33,7 +33,7 @@ def test_health_and_seeded_catalog(client: TestClient):
     assert main_bundle is not None
     assert main_bundle["price_cents"] == 10000
     assert main_bundle["whop_price_cents"] == 10000
-    assert main_bundle["whop_checkout_url"] is None
+    assert main_bundle["whop_checkout_url"] == "https://whop.com/visco-169d/premium-canva-templates-collection/"
     assert main_bundle["whop_price_matches"] is True
     # Public product payload must never expose Canva template URL
     assert "canva_template_url" not in products[0]
