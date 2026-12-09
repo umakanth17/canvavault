@@ -1,0 +1,14 @@
+{
+  "mode": "yolo",
+  "depth": "standard",
+  "model_profile": "balanced",
+  "workflow": {
+    "research": true,
+    "plan_check": true,
+    "verifier": true,
+    "ui_phase": true
+  },
+  "git": {
+    "commit_docs": true
+  }
+}

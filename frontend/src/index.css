@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #6D28D9;
+  --color-primary-hover: #5B21B6;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #FFFFFF;
+  --color-on-secondary: #1F2937;
+  --color-accent: #8B5CF6;
+  --color-accent-soft: #EDE9FE;
+  --color-on-accent-soft: #4C1D95;
+  --color-background: #F8F9FC;
+  --color-foreground: #1F2937;
+  --color-card: #FFFFFF;
+  --color-muted: #F1F5F9;
+  --color-muted-foreground: #4B5563;
+  --color-border: #E5E7EB;
+  --font-heading: "Poppins", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

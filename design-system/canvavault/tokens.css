@@ -1,0 +1,30 @@
+/* Design Tokens - CanvaVault (Light Mode: Purple + White + Lavender + Charcoal) */
+:root {
+  --color-primary: #6D28D9;
+  --color-primary-hover: #5B21B6;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #FFFFFF;
+  --color-on-secondary: #1F2937;
+  --color-accent: #8B5CF6;
+  --color-accent-soft: #EDE9FE;
+  --color-on-accent-soft: #4C1D95;
+  --color-background: #F8F9FC;
+  --color-foreground: #1F2937;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #1F2937;
+  --color-muted: #F1F5F9;
+  --color-muted-foreground: #4B5563;
+  --color-border: #E5E7EB;
+  --color-destructive: #DC2626;
+  --color-on-destructive: #FFFFFF;
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-ring: #7C3AED;
+  --font-heading: "Poppins", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --shadow-card: 0 4px 20px rgba(17, 24, 39, 0.06);
+  --shadow-card-hover: 0 12px 28px rgba(109, 40, 217, 0.12);
+}
